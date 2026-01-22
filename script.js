@@ -21,43 +21,32 @@ function loginAPI(username, password) {
   });
 }
 
-function searchProductsAPI(searchText) {
-  return productsDB.filter(product =>
-    product.name.toLowerCase().includes(searchText.toLowerCase())
-  );
-}
 
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-function placeOrderAPI(userId, productIds) {
-  const selectedProducts = productsDB.filter(p =>
-    productIds.includes(p.id)
-  );
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
 
-  if (selectedProducts.length === 0) {
-    return {
-      status: 400,
-      message: "No products selected",
-    };
+  try {
+    const response = await fetch(
+     "http://localhost:3000/users?username=${username}&password=${password}"  );
+      
+
+    const users = await response.json();
+
+    if (users.length > 0) {
+      message.style.color = "green";
+      message.textContent = "Welcome ${users[0].name}!";
+    } else {
+      message.style.color = "red";
+      message.textContent = "Invalid username or password";
+    }
+
+  } catch (error) {
+    message.style.color = "red";
+    message.textContent = "Server error";
+    console.error(error);
   }
-
-  const total = selectedProducts.reduce(
-    (sum, item) => sum + item.price,
-    0
-  );
-
-  const order = {
-    orderId: ordersDB.length + 1,
-    userId,
-    items: selectedProducts,
-    total,
-    date: new Date().toLocaleString()
-  };
-
-  ordersDB.push(order);
-
-  return {
-    status: 201,
-    message: "Order placed successfully",
-    order
-  };
-}
+});
